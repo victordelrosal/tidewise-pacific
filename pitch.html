@@ -1,0 +1,683 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TideWise Pacific | Investor Pitch</title>
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌊</text></svg>">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Playfair+Display:ital,wght@0,700;1,700&display=swap" rel="stylesheet">
+    <style>
+        *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+        :root {
+            --teal: #0D7377;
+            --teal-dark: #064E50;
+            --teal-light: #14A3A8;
+            --coral: #FF6B4A;
+            --sand: #F5F0E8;
+            --navy: #0A1628;
+            --white: #FFFFFF;
+            --gray-100: #F7F8FA;
+            --gray-200: #E8ECF1;
+            --gray-600: #6B7280;
+            --gray-800: #1F2937;
+        }
+        html { scroll-behavior: smooth; scroll-snap-type: y mandatory; }
+        body {
+            font-family: 'Inter', -apple-system, sans-serif;
+            color: var(--white); background: var(--navy);
+            -webkit-font-smoothing: antialiased;
+            overflow-x: hidden;
+        }
+
+        /* SLIDE SYSTEM */
+        .slide {
+            min-height: 100vh; width: 100%;
+            display: flex; align-items: center; justify-content: center;
+            position: relative; overflow: hidden;
+            scroll-snap-align: start;
+            padding: 3rem;
+        }
+        .slide-inner {
+            max-width: 1100px; width: 100%; position: relative; z-index: 2;
+        }
+
+        /* PROGRESS BAR */
+        .progress {
+            position: fixed; top: 0; left: 0; height: 3px;
+            background: var(--coral); z-index: 200;
+            transition: width 0.3s ease;
+        }
+
+        /* SLIDE NAV */
+        .slide-nav {
+            position: fixed; right: 2rem; top: 50%; transform: translateY(-50%);
+            z-index: 100; display: flex; flex-direction: column; gap: 0.75rem;
+        }
+        .slide-dot {
+            width: 10px; height: 10px; border-radius: 50%;
+            background: rgba(255,255,255,0.2); border: none; cursor: pointer;
+            transition: all 0.3s;
+        }
+        .slide-dot.active { background: var(--coral); transform: scale(1.3); }
+
+        /* TYPOGRAPHY */
+        .mega { font-family: 'Playfair Display', serif; font-size: clamp(3rem, 7vw, 5.5rem); line-height: 1.05; }
+        .mega em { color: var(--coral); font-style: italic; }
+        .hero-number { font-size: clamp(5rem, 12vw, 10rem); font-weight: 900; line-height: 0.9; }
+        .hero-number span { color: var(--coral); }
+        .label {
+            font-size: 0.8rem; font-weight: 700; text-transform: uppercase;
+            letter-spacing: 0.12em; color: var(--coral); margin-bottom: 1rem;
+            display: block;
+        }
+        .subtitle { font-size: 1.2rem; color: rgba(255,255,255,0.55); max-width: 550px; line-height: 1.7; }
+
+        /* BACKGROUNDS */
+        .bg-image {
+            position: absolute; inset: 0;
+            background-size: cover; background-position: center;
+            opacity: 0.2;
+        }
+        .bg-gradient {
+            position: absolute; inset: 0;
+        }
+        .bg-navy { background: var(--navy); }
+        .bg-teal { background: linear-gradient(165deg, var(--teal-dark), var(--navy)); }
+        .bg-dark { background: #060D18; }
+        .bg-sand { background: var(--sand); color: var(--navy); }
+        .bg-sand .subtitle { color: var(--gray-600); }
+        .bg-sand .label { color: var(--teal); }
+
+        /* DATA VIS: BAR CHART */
+        .bar-chart { display: flex; align-items: flex-end; gap: 2rem; height: 280px; margin-top: 2rem; }
+        .bar-col { display: flex; flex-direction: column; align-items: center; flex: 1; height: 100%; justify-content: flex-end; }
+        .bar {
+            width: 100%; border-radius: 8px 8px 0 0; position: relative;
+            transition: height 1s cubic-bezier(0.16, 1, 0.3, 1);
+            min-width: 60px;
+        }
+        .bar-value {
+            position: absolute; top: -2rem; left: 50%; transform: translateX(-50%);
+            font-size: 1.1rem; font-weight: 800; white-space: nowrap;
+        }
+        .bar-label {
+            margin-top: 0.75rem; font-size: 0.8rem; font-weight: 600;
+            text-transform: uppercase; letter-spacing: 0.05em;
+            opacity: 0.6; text-align: center;
+        }
+        .bar.coral { background: linear-gradient(to top, var(--coral), #FF8A6A); }
+        .bar.teal { background: linear-gradient(to top, var(--teal), var(--teal-light)); }
+        .bar.white { background: rgba(255,255,255,0.15); }
+
+        /* COMPETITOR TABLE */
+        .comp-table {
+            width: 100%; border-collapse: collapse; margin-top: 2rem;
+        }
+        .comp-table th {
+            text-align: left; padding: 1rem; font-size: 0.75rem;
+            text-transform: uppercase; letter-spacing: 0.08em;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            color: rgba(255,255,255,0.4);
+        }
+        .comp-table td {
+            padding: 1rem; font-size: 0.95rem; border-bottom: 1px solid rgba(255,255,255,0.06);
+        }
+        .comp-table tr:last-child { background: rgba(13,115,119,0.15); border-radius: 8px; }
+        .comp-table tr:last-child td { font-weight: 700; color: var(--teal-light); }
+        .check { color: #22C55E; font-weight: 700; }
+        .cross { color: rgba(255,255,255,0.2); }
+
+        /* TEAM GRID */
+        .team-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.5rem; margin-top: 2rem; }
+        .team-card {
+            padding: 2rem 1.5rem; border-radius: 16px; text-align: center;
+            background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08);
+        }
+        .team-avatar {
+            width: 80px; height: 80px; border-radius: 50%; margin: 0 auto 1rem;
+            background: linear-gradient(135deg, var(--teal), var(--teal-dark));
+            display: flex; align-items: center; justify-content: center;
+            font-size: 2rem;
+        }
+        .team-card h4 { font-size: 1rem; margin-bottom: 0.25rem; }
+        .team-card p { font-size: 0.8rem; color: rgba(255,255,255,0.45); }
+
+        /* TIMELINE */
+        .timeline { display: flex; gap: 0; margin-top: 2.5rem; position: relative; }
+        .timeline::before {
+            content: ''; position: absolute; top: 20px; left: 0; right: 0;
+            height: 2px; background: rgba(255,255,255,0.1);
+        }
+        .tl-item { flex: 1; position: relative; padding-top: 3rem; }
+        .tl-dot {
+            position: absolute; top: 12px; left: 0;
+            width: 18px; height: 18px; border-radius: 50%;
+            background: var(--teal); border: 3px solid var(--navy);
+        }
+        .tl-item h4 { font-size: 0.95rem; margin-bottom: 0.3rem; }
+        .tl-item p { font-size: 0.8rem; color: rgba(255,255,255,0.4); }
+
+        /* REVEAL ANIMATION */
+        .reveal { opacity: 0; transform: translateY(40px); transition: all 0.7s cubic-bezier(0.16, 1, 0.3, 1); }
+        .reveal.show { opacity: 1; transform: translateY(0); }
+        .reveal.d1 { transition-delay: 0.1s; }
+        .reveal.d2 { transition-delay: 0.2s; }
+        .reveal.d3 { transition-delay: 0.3s; }
+        .reveal.d4 { transition-delay: 0.4s; }
+        .reveal.d5 { transition-delay: 0.5s; }
+        .reveal.d6 { transition-delay: 0.6s; }
+
+        /* ASK SLIDE */
+        .ask-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 3rem; margin-top: 2rem; }
+        .ask-card {
+            padding: 2.5rem; border-radius: 16px;
+            background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.1);
+        }
+        .ask-card h3 { font-size: 1.8rem; font-weight: 800; margin-bottom: 0.5rem; }
+        .ask-card h3 span { color: var(--coral); }
+        .ask-card p { font-size: 0.95rem; color: rgba(255,255,255,0.5); }
+        .ask-detail { margin-top: 1.5rem; }
+        .ask-row {
+            display: flex; justify-content: space-between; padding: 0.6rem 0;
+            border-bottom: 1px solid rgba(255,255,255,0.06);
+            font-size: 0.9rem;
+        }
+        .ask-row span:last-child { font-weight: 600; }
+
+        /* LESSONS */
+        .lessons-list { margin-top: 2rem; display: flex; flex-direction: column; gap: 1.25rem; }
+        .lesson-item {
+            display: flex; align-items: flex-start; gap: 1.25rem;
+            padding: 1.25rem 1.5rem; border-radius: 12px;
+            background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.06);
+        }
+        .lesson-num {
+            font-size: 1.5rem; font-weight: 900; color: var(--coral);
+            min-width: 2rem; text-align: center;
+        }
+        .lesson-item p { font-size: 1rem; color: rgba(255,255,255,0.75); line-height: 1.6; }
+
+        /* INVESTORS ROW */
+        .investor-logos {
+            display: flex; gap: 3rem; align-items: center; justify-content: center;
+            margin-top: 3rem; flex-wrap: wrap;
+        }
+        .investor-logo {
+            font-size: 1rem; font-weight: 700; color: rgba(255,255,255,0.25);
+            text-transform: uppercase; letter-spacing: 0.08em;
+        }
+
+        /* RESPONSIVE */
+        @media (max-width: 768px) {
+            .slide { padding: 2rem 1.5rem; }
+            .team-grid { grid-template-columns: repeat(2, 1fr); }
+            .ask-grid { grid-template-columns: 1fr; }
+            .timeline { flex-direction: column; gap: 1.5rem; }
+            .timeline::before { display: none; }
+            .tl-item { padding-top: 0; padding-left: 2rem; }
+            .tl-dot { top: 0; }
+            .bar-chart { gap: 1rem; }
+            .slide-nav { display: none; }
+            .comp-table { font-size: 0.8rem; }
+            .comp-table td, .comp-table th { padding: 0.6rem; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="progress" id="progress"></div>
+
+<div class="slide-nav" id="slideNav"></div>
+
+<!-- SLIDE 1: TITLE -->
+<section class="slide bg-navy" id="s1">
+    <div class="bg-image" style="background-image: url('https://images.unsplash.com/photo-1559128010-7c1ad6e1b6a5?w=1920&q=80')"></div>
+    <div class="bg-gradient" style="background: linear-gradient(165deg, rgba(10,22,40,0.9), rgba(6,78,80,0.7))"></div>
+    <div class="slide-inner" style="text-align: center;">
+        <div class="reveal" style="font-size: 3rem; margin-bottom: 1rem;">🌊</div>
+        <h1 class="mega reveal d1">Tide<span style="color:var(--teal-light)">Wise</span> Pacific</h1>
+        <p class="subtitle reveal d2" style="margin: 1.5rem auto 0; max-width: 600px; text-align: center;">Hyper-local flood forecasting for atoll communities.<br>Indigenous knowledge meets satellite precision.</p>
+        <div class="reveal d3" style="margin-top: 3rem;">
+            <span class="label" style="color: rgba(255,255,255,0.35); font-size: 0.75rem;">PRESENTED TO</span>
+        </div>
+        <div class="investor-logos reveal d4">
+            <span class="investor-logo">Y Combinator</span>
+            <span class="investor-logo">Techstars</span>
+            <span class="investor-logo">Dogpatch Labs</span>
+            <span class="investor-logo">BlackRock</span>
+        </div>
+    </div>
+</section>
+
+<!-- SLIDE 2: THE PROBLEM -->
+<section class="slide bg-dark" id="s2">
+    <div class="slide-inner">
+        <span class="label reveal">The Problem</span>
+        <h2 class="mega reveal d1" style="max-width: 800px;">A 2-metre island.<br>A <em>12-hour</em> warning.</h2>
+        <p class="subtitle reveal d2" style="margin-top: 1.5rem;">1,500 Marshall Islands households lose up to 60% of their food production annually to unpredictable tidal flooding. Existing systems detect cyclones. Not the slow, silent surges that drown taro pits and salt the soil.</p>
+    </div>
+</section>
+
+<!-- SLIDE 3: BIG NUMBER -->
+<section class="slide bg-teal" id="s3">
+    <div class="slide-inner" style="text-align: center;">
+        <span class="label reveal">Food Import Dependency</span>
+        <div class="hero-number reveal d1">90<span>%</span></div>
+        <p class="subtitle reveal d2" style="margin: 1.5rem auto 0; text-align: center; max-width: 500px;">of the Marshall Islands' food is imported. Local production isn't a lifestyle choice. It's survival.</p>
+    </div>
+</section>
+
+<!-- SLIDE 4: THE INSIGHT -->
+<section class="slide bg-navy" id="s4">
+    <div class="bg-image" style="background-image: url('https://images.unsplash.com/photo-1468413253725-0d5181091126?w=1920&q=80')"></div>
+    <div class="bg-gradient" style="background: linear-gradient(to right, rgba(10,22,40,0.92), rgba(10,22,40,0.6))"></div>
+    <div class="slide-inner">
+        <span class="label reveal">The Insight</span>
+        <h2 class="mega reveal d1" style="max-width: 700px;"><em>Grandmothers</em> can predict floods 72 hours out.</h2>
+        <p class="subtitle reveal d2" style="margin-top: 1.5rem;">Indigenous tide readers observe wave patterns, bird behaviour, reef sounds, and cloud formations. Their predictions outperform satellite data at local scale. But this knowledge is undocumented, ageing out, and disconnected from any warning system.</p>
+    </div>
+</section>
+
+<!-- SLIDE 5: SOLUTION -->
+<section class="slide bg-dark" id="s5">
+    <div class="slide-inner" style="text-align: center;">
+        <span class="label reveal">Our Solution</span>
+        <h2 class="mega reveal d1">Fuse. Forecast. <em>Protect.</em></h2>
+        <div style="display: flex; gap: 2rem; margin-top: 3rem; justify-content: center; flex-wrap: wrap;">
+            <div class="reveal d2" style="flex: 1; min-width: 200px; max-width: 280px; padding: 2rem; border-radius: 16px; background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08);">
+                <div style="font-size: 2.5rem; margin-bottom: 1rem;">👁</div>
+                <h3 style="font-size: 1.1rem; margin-bottom: 0.5rem;">Indigenous Knowledge</h3>
+                <p style="font-size: 0.85rem; color: rgba(255,255,255,0.45);">SMS and voice observations from community tide readers</p>
+            </div>
+            <div class="reveal d3" style="flex: 1; min-width: 200px; max-width: 280px; padding: 2rem; border-radius: 16px; background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08);">
+                <div style="font-size: 2.5rem; margin-bottom: 1rem;">🛰</div>
+                <h3 style="font-size: 1.1rem; margin-bottom: 0.5rem;">Satellite Downscaling</h3>
+                <p style="font-size: 0.85rem; color: rgba(255,255,255,0.45);">10km data refined to 50m using ML and local tide gauges</p>
+            </div>
+            <div class="reveal d4" style="flex: 1; min-width: 200px; max-width: 280px; padding: 2rem; border-radius: 16px; background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08);">
+                <div style="font-size: 2.5rem; margin-bottom: 1rem;">🎯</div>
+                <h3 style="font-size: 1.1rem; margin-bottom: 0.5rem;">72h Zone Forecasts</h3>
+                <p style="font-size: 0.85rem; color: rgba(255,255,255,0.45);">Delivered via SMS, web, and colour-changing tide posts</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- SLIDE 6: WARNING TIME COMPARISON -->
+<section class="slide bg-navy" id="s6">
+    <div class="slide-inner">
+        <span class="label reveal">The Leap</span>
+        <h2 class="mega reveal d1" style="font-size: clamp(2rem,4vw,3rem);">From 12 hours to <em>72 hours</em></h2>
+        <div class="bar-chart reveal d2">
+            <div class="bar-col">
+                <div class="bar white" style="height: 17%;">
+                    <div class="bar-value">&lt;12h</div>
+                </div>
+                <div class="bar-label">Current<br>Systems</div>
+            </div>
+            <div class="bar-col">
+                <div class="bar teal" style="height: 45%;">
+                    <div class="bar-value">24h</div>
+                </div>
+                <div class="bar-label">Indigenous<br>Only</div>
+            </div>
+            <div class="bar-col">
+                <div class="bar teal" style="height: 65%;">
+                    <div class="bar-value">48h</div>
+                </div>
+                <div class="bar-label">Satellite<br>Downscaled</div>
+            </div>
+            <div class="bar-col">
+                <div class="bar coral" style="height: 100%;">
+                    <div class="bar-value" style="font-size: 1.4rem;">72h</div>
+                </div>
+                <div class="bar-label" style="opacity: 1; color: var(--coral);">TideWise<br>Fusion</div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- SLIDE 7: HARDWARE -->
+<section class="slide bg-sand" id="s7">
+    <div class="slide-inner">
+        <span class="label reveal">Hardware</span>
+        <h2 class="mega reveal d1" style="font-size: clamp(2rem,4vw,3rem); color: var(--navy);">The Tide Post</h2>
+        <p class="subtitle reveal d2">Solar-powered. Cyclone-rated. No app needed. Just look up.</p>
+        <div style="display: flex; gap: 3rem; margin-top: 3rem; align-items: center; flex-wrap: wrap;">
+            <div class="reveal d3" style="flex: 1; min-width: 280px; display: flex; justify-content: center; align-items: flex-end; gap: 2rem; padding: 3rem; background: var(--white); border-radius: 20px; box-shadow: 0 4px 24px rgba(0,0,0,0.06);">
+                <div style="text-align:center"><div style="width:16px;height:140px;border-radius:8px;background:#E0E0E0;position:relative;"><div style="position:absolute;top:-12px;left:50%;transform:translateX(-50%);width:36px;height:36px;border-radius:50%;background:#22C55E;box-shadow:0 0 16px #22C55E;"></div></div><div style="margin-top:0.5rem;font-size:0.7rem;font-weight:700;color:#22C55E;">SAFE</div></div>
+                <div style="text-align:center"><div style="width:16px;height:140px;border-radius:8px;background:#E0E0E0;position:relative;"><div style="position:absolute;top:-12px;left:50%;transform:translateX(-50%);width:36px;height:36px;border-radius:50%;background:#EAB308;box-shadow:0 0 16px #EAB308;"></div></div><div style="margin-top:0.5rem;font-size:0.7rem;font-weight:700;color:#EAB308;">ELEVATED</div></div>
+                <div style="text-align:center"><div style="width:16px;height:140px;border-radius:8px;background:#E0E0E0;position:relative;"><div style="position:absolute;top:-12px;left:50%;transform:translateX(-50%);width:36px;height:36px;border-radius:50%;background:#F97316;box-shadow:0 0 16px #F97316;animation:pulse 2s infinite;"></div></div><div style="margin-top:0.5rem;font-size:0.7rem;font-weight:700;color:#F97316;">HIGH</div></div>
+                <div style="text-align:center"><div style="width:16px;height:140px;border-radius:8px;background:#E0E0E0;position:relative;"><div style="position:absolute;top:-12px;left:50%;transform:translateX(-50%);width:36px;height:36px;border-radius:50%;background:#EF4444;box-shadow:0 0 16px #EF4444;animation:pulse 0.5s infinite;"></div></div><div style="margin-top:0.5rem;font-size:0.7rem;font-weight:700;color:#EF4444;">CRITICAL</div></div>
+            </div>
+            <div class="reveal d4" style="flex: 1; min-width: 280px;">
+                <div style="display:flex;flex-direction:column;gap:1rem;">
+                    <div style="display:flex;gap:1rem;align-items:center;"><span style="background:var(--teal);color:white;width:28px;height:28px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:0.8rem;flex-shrink:0;">&#10003;</span><span style="color:var(--navy);font-weight:500;">Solar-powered, 3-day battery autonomy</span></div>
+                    <div style="display:flex;gap:1rem;align-items:center;"><span style="background:var(--teal);color:white;width:28px;height:28px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:0.8rem;flex-shrink:0;">&#10003;</span><span style="color:var(--navy);font-weight:500;">360-degree LED, visible day and night</span></div>
+                    <div style="display:flex;gap:1rem;align-items:center;"><span style="background:var(--teal);color:white;width:28px;height:28px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:0.8rem;flex-shrink:0;">&#10003;</span><span style="color:var(--navy);font-weight:500;">IP67, Category 3 cyclone rated</span></div>
+                    <div style="display:flex;gap:1rem;align-items:center;"><span style="background:var(--teal);color:white;width:28px;height:28px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:0.8rem;flex-shrink:0;">&#10003;</span><span style="color:var(--navy);font-weight:500;">LoRaWAN mesh + SMS fallback</span></div>
+                    <div style="display:flex;gap:1rem;align-items:center;"><span style="background:var(--coral);color:white;width:28px;height:28px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:0.8rem;font-weight:700;flex-shrink:0;">$</span><span style="color:var(--navy);font-weight:700;">$850 per unit at scale</span></div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <style>@keyframes pulse { 0%,100%{opacity:1}50%{opacity:0.3} }</style>
+</section>
+
+<!-- SLIDE 8: COMPETITIVE -->
+<section class="slide bg-dark" id="s8">
+    <div class="slide-inner">
+        <span class="label reveal">Competitive Landscape</span>
+        <h2 class="mega reveal d1" style="font-size: clamp(2rem,4vw,3rem);">The only solution built <em>for atolls</em></h2>
+        <table class="comp-table reveal d2">
+            <thead>
+                <tr>
+                    <th>System</th>
+                    <th>Resolution</th>
+                    <th>Indigenous Data</th>
+                    <th>SMS Delivery</th>
+                    <th>Atoll-Specific</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>NOAA Pacific Warning</td>
+                    <td>100km+</td>
+                    <td class="cross">&#10005;</td>
+                    <td class="cross">&#10005;</td>
+                    <td class="cross">&#10005;</td>
+                </tr>
+                <tr>
+                    <td>Copernicus Marine</td>
+                    <td>10km</td>
+                    <td class="cross">&#10005;</td>
+                    <td class="cross">&#10005;</td>
+                    <td class="cross">&#10005;</td>
+                </tr>
+                <tr>
+                    <td>Pacific-EMIS</td>
+                    <td>National</td>
+                    <td class="cross">&#10005;</td>
+                    <td style="color:rgba(255,255,255,0.4);">Limited</td>
+                    <td class="cross">&#10005;</td>
+                </tr>
+                <tr>
+                    <td style="font-size: 1.1rem;">TideWise</td>
+                    <td>50m</td>
+                    <td class="check">&#10003;</td>
+                    <td class="check">&#10003;</td>
+                    <td class="check">&#10003;</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<!-- SLIDE 9: MARKET -->
+<section class="slide bg-navy" id="s9">
+    <div class="slide-inner" style="text-align: center;">
+        <span class="label reveal">Market Size</span>
+        <div class="hero-number reveal d1">$1.2<span>B</span></div>
+        <p class="subtitle reveal d2" style="margin: 1rem auto 0; text-align: center;">annual Pacific climate adaptation spend, growing 15% YoY.</p>
+        <div style="display: flex; gap: 2rem; justify-content: center; margin-top: 3rem; flex-wrap: wrap;">
+            <div class="reveal d3" style="padding: 1.5rem 2rem; border-radius: 12px; background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08); text-align: center;">
+                <div style="font-size: 1.8rem; font-weight: 900;">180K</div>
+                <div style="font-size: 0.8rem; color: rgba(255,255,255,0.4); margin-top: 0.3rem;">TAM Households</div>
+            </div>
+            <div class="reveal d4" style="padding: 1.5rem 2rem; border-radius: 12px; background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08); text-align: center;">
+                <div style="font-size: 1.8rem; font-weight: 900;">12K</div>
+                <div style="font-size: 0.8rem; color: rgba(255,255,255,0.4); margin-top: 0.3rem;">SAM Households</div>
+            </div>
+            <div class="reveal d5" style="padding: 1.5rem 2rem; border-radius: 12px; background: rgba(13,115,119,0.2); border: 1px solid var(--teal); text-align: center;">
+                <div style="font-size: 1.8rem; font-weight: 900; color: var(--teal-light);">3K</div>
+                <div style="font-size: 0.8rem; color: rgba(255,255,255,0.4); margin-top: 0.3rem;">SOM Year 3</div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- SLIDE 10: REVENUE -->
+<section class="slide bg-teal" id="s10">
+    <div class="slide-inner">
+        <span class="label reveal" style="color: rgba(255,255,255,0.6);">Revenue Trajectory</span>
+        <h2 class="mega reveal d1" style="font-size: clamp(2rem,4vw,3rem);">$1M Year 1 &rarr; <em>$5M Year 5</em></h2>
+        <div class="bar-chart reveal d2" style="height: 250px;">
+            <div class="bar-col">
+                <div class="bar coral" style="height: 20%;"><div class="bar-value">$1.0M</div></div>
+                <div class="bar-label">Y1</div>
+            </div>
+            <div class="bar-col">
+                <div class="bar coral" style="height: 32%;"><div class="bar-value">$1.5M</div></div>
+                <div class="bar-label">Y2</div>
+            </div>
+            <div class="bar-col">
+                <div class="bar coral" style="height: 42%;"><div class="bar-value">$2.1M</div></div>
+                <div class="bar-label">Y3</div>
+            </div>
+            <div class="bar-col">
+                <div class="bar coral" style="height: 68%;"><div class="bar-value">$3.4M</div></div>
+                <div class="bar-label">Y4</div>
+            </div>
+            <div class="bar-col">
+                <div class="bar coral" style="height: 100%;"><div class="bar-value" style="font-size:1.3rem;">$5.0M</div></div>
+                <div class="bar-label" style="opacity:1; color:var(--coral);">Y5</div>
+            </div>
+        </div>
+        <div class="reveal d3" style="display:flex;gap:2rem;margin-top:2rem;flex-wrap:wrap;">
+            <div style="font-size:0.85rem;color:rgba(255,255,255,0.5);"><span style="display:inline-block;width:12px;height:12px;border-radius:3px;background:var(--coral);margin-right:0.5rem;vertical-align:middle;"></span>Gov SaaS + Grants + Data Licensing + Hardware</div>
+        </div>
+    </div>
+</section>
+
+<!-- SLIDE 11: TEAM -->
+<section class="slide bg-dark" id="s11">
+    <div class="slide-inner">
+        <span class="label reveal">The Team</span>
+        <h2 class="mega reveal d1" style="font-size: clamp(2rem,4vw,3rem);">Built by people from <em>the islands</em></h2>
+        <div class="team-grid reveal d2">
+            <div class="team-card">
+                <div class="team-avatar">🌊</div>
+                <h4>Dr. Kelen Anelik</h4>
+                <p>CEO. Marshall Islands-born. PhD Oceanography, UH. 8 years at SPC.</p>
+            </div>
+            <div class="team-card">
+                <div class="team-avatar">🛰</div>
+                <h4>Sam Whitfield</h4>
+                <p>CTO. Ex-Planet Labs. Built satellite downscaling at 10m resolution.</p>
+            </div>
+            <div class="team-card">
+                <div class="team-avatar">🤝</div>
+                <h4>Lani Kabua</h4>
+                <p>Head of Community. 15 years leading atoll adaptation programmes.</p>
+            </div>
+            <div class="team-card">
+                <div class="team-avatar">🧠</div>
+                <h4>Priya Nair</h4>
+                <p>Lead ML Engineer. Bayesian modelling. Ex-DeepMind climate team.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- SLIDE 12: ROADMAP -->
+<section class="slide bg-navy" id="s12">
+    <div class="slide-inner">
+        <span class="label reveal">Roadmap</span>
+        <h2 class="mega reveal d1" style="font-size: clamp(2rem,4vw,3rem);">12 months to <em>500 households</em></h2>
+        <div class="timeline reveal d2">
+            <div class="tl-item">
+                <div class="tl-dot"></div>
+                <h4>Q3 2026</h4>
+                <p>Deploy tide gauges. Recruit 10 tide readers. Data collection begins.</p>
+            </div>
+            <div class="tl-item">
+                <div class="tl-dot" style="background: var(--teal-light);"></div>
+                <h4>Q4 2026</h4>
+                <p>Algorithm MVP. SMS forecasts to 50 pilot households on Majuro.</p>
+            </div>
+            <div class="tl-item">
+                <div class="tl-dot" style="background: var(--coral);"></div>
+                <h4>Q1 2027</h4>
+                <p>10 tide posts installed. Web dashboard for RMI EPA. 200 households.</p>
+            </div>
+            <div class="tl-item">
+                <div class="tl-dot" style="background: var(--coral);"></div>
+                <h4>Q2 2027</h4>
+                <p>500 households. Kwajalein expansion. Open-source algorithm release.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- SLIDE 13: THE ASK -->
+<section class="slide bg-dark" id="s13">
+    <div class="slide-inner">
+        <span class="label reveal">The Ask</span>
+        <h2 class="mega reveal d1" style="font-size: clamp(2rem,4vw,3rem);">Raising <em>$1.5M</em> Seed</h2>
+        <div class="ask-grid reveal d2">
+            <div class="ask-card">
+                <h3>$1.5<span>M</span></h3>
+                <p>Seed round: grants + SAFEs</p>
+                <div class="ask-detail">
+                    <div class="ask-row"><span>Green Climate Fund</span><span>$500K</span></div>
+                    <div class="ask-row"><span>Climate tech VC</span><span>$500K</span></div>
+                    <div class="ask-row"><span>USAID Pacific</span><span>$300K</span></div>
+                    <div class="ask-row"><span>Angels (Pacific diaspora)</span><span>$200K</span></div>
+                </div>
+            </div>
+            <div class="ask-card">
+                <h3>18<span> months</span></h3>
+                <p>Runway to Series A milestones</p>
+                <div class="ask-detail">
+                    <div class="ask-row"><span>500 households protected</span><span>&#10003;</span></div>
+                    <div class="ask-row"><span>Government MOU (RMI)</span><span>&#10003;</span></div>
+                    <div class="ask-row"><span>Algorithm validation paper</span><span>&#10003;</span></div>
+                    <div class="ask-row"><span>Expansion pipeline (2 nations)</span><span>&#10003;</span></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- SLIDE 14: IMPACT -->
+<section class="slide bg-teal" id="s14">
+    <div class="slide-inner" style="text-align: center;">
+        <span class="label reveal" style="color: rgba(255,255,255,0.6);">Impact at Scale</span>
+        <div class="hero-number reveal d1">12,000</div>
+        <p class="subtitle reveal d2" style="margin: 1rem auto 0; text-align: center; font-size: 1.4rem;">households protected by Year 5.</p>
+        <p class="subtitle reveal d3" style="margin: 0.5rem auto 0; text-align: center;">$10M in food costs saved annually. 200,000 indigenous observations preserved.</p>
+    </div>
+</section>
+
+<!-- SLIDE 15: CLOSING -->
+<section class="slide bg-navy" id="s15">
+    <div class="bg-image" style="background-image: url('https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=1920&q=80')"></div>
+    <div class="bg-gradient" style="background: linear-gradient(165deg, rgba(10,22,40,0.92), rgba(6,78,80,0.75))"></div>
+    <div class="slide-inner" style="text-align: center;">
+        <h2 class="mega reveal">The tide is rising.<br><em>The forecast is ready.</em></h2>
+        <p class="subtitle reveal d1" style="margin: 2rem auto; text-align: center; font-size: 1.3rem;">50-metre precision on a 2-metre island.</p>
+        <div class="reveal d2" style="margin-top: 2rem;">
+            <span style="font-size: 1.1rem; color: rgba(255,255,255,0.5);">pilot@tidewise.pacific</span>
+        </div>
+        <div class="reveal d3" style="margin-top: 3rem; font-size: 3rem;">🌊</div>
+    </div>
+</section>
+
+<!-- SLIDE 16: LESSONS LEARNED -->
+<section class="slide bg-dark" id="s16">
+    <div class="slide-inner">
+        <span class="label reveal">Lessons Learned</span>
+        <h2 class="mega reveal d1" style="font-size: clamp(2rem,4vw,3rem);">Reflections on the <em>journey</em></h2>
+        <div class="lessons-list">
+            <div class="lesson-item reveal d1">
+                <div class="lesson-num">1</div>
+                <p>The most powerful data isn't always digital. Indigenous knowledge, accumulated over centuries of lived observation, can outperform satellites at local scale. The best technology amplifies human wisdom; it doesn't replace it.</p>
+            </div>
+            <div class="lesson-item reveal d2">
+                <div class="lesson-num">2</div>
+                <p>Constraints breed innovation. A country of 2-metre islands, limited bandwidth, and no app stores forced us to design for radical simplicity: colour-changing poles, SMS, voice notes. The best UX is the one that requires no training.</p>
+            </div>
+            <div class="lesson-item reveal d3">
+                <div class="lesson-num">3</div>
+                <p>Climate tech doesn't have to mean venture-scale returns to be worth building. A B-Corp structure with blended grant-and-revenue funding is a more honest architecture for a product whose primary customer is a government protecting its most vulnerable citizens.</p>
+            </div>
+            <div class="lesson-item reveal d4">
+                <div class="lesson-num">4</div>
+                <p>The gap between "data exists" and "data is actionable" is where most lives are lost. Copernicus has sea-level data. NOAA has tide predictions. Nobody was translating that into "move your sheep to Zone A3 before Thursday." Translation is the product.</p>
+            </div>
+            <div class="lesson-item reveal d5">
+                <div class="lesson-num">5</div>
+                <p>Starting from a story (a shepherd rolling dice to talk to his grandmother's ghost) and arriving at a real, fundable climate adaptation platform reveals something important: imagination and rigour are not opposites. Every viable startup begins with someone asking "what if?"</p>
+            </div>
+            <div class="lesson-item reveal d6">
+                <div class="lesson-num">6</div>
+                <p>The people closest to the problem are the people closest to the solution. TideWise doesn't work without Marshallese tide readers. Building with communities, not for them, is the difference between a tool that gets used and a tool that gets funded then forgotten.</p>
+            </div>
+            <div class="lesson-item reveal" style="transition-delay: 0.7s;">
+                <div class="lesson-num">7</div>
+                <p>A 2-metre island teaches you everything about prioritisation. When the land you stand on could vanish in a generation, you stop debating features and start shipping warnings. Urgency is the best product manager.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<script>
+    // Generate slide nav dots
+    const slides = document.querySelectorAll('.slide');
+    const nav = document.getElementById('slideNav');
+    slides.forEach((_, i) => {
+        const dot = document.createElement('button');
+        dot.className = 'slide-dot';
+        dot.onclick = () => slides[i].scrollIntoView({ behavior: 'smooth' });
+        nav.appendChild(dot);
+    });
+
+    // Progress bar + active dot
+    const progressBar = document.getElementById('progress');
+    const dots = document.querySelectorAll('.slide-dot');
+
+    function updateProgress() {
+        const scrollTop = window.scrollY;
+        const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+        const progress = (scrollTop / docHeight) * 100;
+        progressBar.style.width = progress + '%';
+
+        // Active dot
+        let current = 0;
+        slides.forEach((slide, i) => {
+            const rect = slide.getBoundingClientRect();
+            if (rect.top < window.innerHeight / 2) current = i;
+        });
+        dots.forEach((d, i) => d.classList.toggle('active', i === current));
+    }
+    window.addEventListener('scroll', updateProgress);
+    updateProgress();
+
+    // Reveal on scroll
+    const observer = new IntersectionObserver((entries) => {
+        entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('show'); });
+    }, { threshold: 0.15 });
+    document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+    // Keyboard navigation
+    document.addEventListener('keydown', (e) => {
+        let current = 0;
+        slides.forEach((slide, i) => {
+            const rect = slide.getBoundingClientRect();
+            if (rect.top < window.innerHeight / 2) current = i;
+        });
+        if ((e.key === 'ArrowDown' || e.key === 'ArrowRight' || e.key === ' ') && current < slides.length - 1) {
+            e.preventDefault();
+            slides[current + 1].scrollIntoView({ behavior: 'smooth' });
+        }
+        if ((e.key === 'ArrowUp' || e.key === 'ArrowLeft') && current > 0) {
+            e.preventDefault();
+            slides[current - 1].scrollIntoView({ behavior: 'smooth' });
+        }
+    });
+</script>
+
+</body>
+</html>

@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TideWise Pacific | Hyper-Local Flood Forecasting for Atoll Communities</title>
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌊</text></svg>">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Playfair+Display:ital,wght@0,700;1,700&display=swap" rel="stylesheet">
+    <style>
+        *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+        :root {
+            --teal: #0D7377;
+            --teal-dark: #064E50;
+            --teal-light: #14A3A8;
+            --coral: #FF6B4A;
+            --sand: #F5F0E8;
+            --navy: #0A1628;
+            --white: #FFFFFF;
+            --gray-100: #F7F8FA;
+            --gray-200: #E8ECF1;
+            --gray-600: #6B7280;
+            --gray-800: #1F2937;
+        }
+
+        html { scroll-behavior: smooth; }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            color: var(--gray-800);
+            background: var(--white);
+            line-height: 1.6;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* NAV */
+        nav {
+            position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+            padding: 1.25rem 2rem;
+            background: rgba(255,255,255,0.92);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid rgba(0,0,0,0.06);
+            display: flex; justify-content: space-between; align-items: center;
+            transition: all 0.3s ease;
+        }
+        nav.scrolled { padding: 0.75rem 2rem; box-shadow: 0 2px 20px rgba(0,0,0,0.08); }
+        .nav-logo {
+            font-weight: 800; font-size: 1.35rem; color: var(--teal-dark);
+            text-decoration: none; display: flex; align-items: center; gap: 0.5rem;
+        }
+        .nav-logo span { color: var(--teal-light); }
+        .nav-links { display: flex; gap: 2rem; align-items: center; }
+        .nav-links a {
+            text-decoration: none; color: var(--gray-600); font-size: 0.9rem;
+            font-weight: 500; transition: color 0.2s;
+        }
+        .nav-links a:hover { color: var(--teal); }
+        .nav-cta {
+            background: var(--teal) !important; color: var(--white) !important;
+            padding: 0.6rem 1.5rem; border-radius: 100px; font-weight: 600 !important;
+            transition: all 0.2s !important;
+        }
+        .nav-cta:hover { background: var(--teal-dark) !important; transform: translateY(-1px); }
+
+        /* HERO */
+        .hero {
+            min-height: 100vh; display: flex; align-items: center;
+            position: relative; overflow: hidden;
+            background: linear-gradient(165deg, var(--navy) 0%, var(--teal-dark) 100%);
+        }
+        .hero-bg {
+            position: absolute; inset: 0;
+            background: url('https://images.unsplash.com/photo-1559128010-7c1ad6e1b6a5?w=1920&q=80') center/cover;
+            opacity: 0.25;
+        }
+        .hero-overlay {
+            position: absolute; inset: 0;
+            background: linear-gradient(165deg, rgba(10,22,40,0.85) 0%, rgba(13,115,119,0.7) 100%);
+        }
+        .hero-content {
+            position: relative; z-index: 2;
+            max-width: 1200px; margin: 0 auto; padding: 8rem 2rem 4rem;
+        }
+        .hero-tag {
+            display: inline-block; padding: 0.4rem 1rem; border-radius: 100px;
+            background: rgba(255,255,255,0.12); color: rgba(255,255,255,0.8);
+            font-size: 0.85rem; font-weight: 500; margin-bottom: 1.5rem;
+            border: 1px solid rgba(255,255,255,0.15);
+        }
+        .hero h1 {
+            font-family: 'Playfair Display', serif; font-size: clamp(2.5rem, 6vw, 4.5rem);
+            color: var(--white); line-height: 1.1; margin-bottom: 1.5rem;
+            max-width: 700px;
+        }
+        .hero h1 em { color: var(--coral); font-style: italic; }
+        .hero p {
+            font-size: 1.2rem; color: rgba(255,255,255,0.75); max-width: 540px;
+            line-height: 1.7; margin-bottom: 2.5rem;
+        }
+        .hero-buttons { display: flex; gap: 1rem; flex-wrap: wrap; }
+        .btn-primary {
+            display: inline-flex; align-items: center; gap: 0.5rem;
+            padding: 1rem 2rem; border-radius: 100px; font-weight: 600;
+            font-size: 1rem; text-decoration: none; transition: all 0.3s;
+            background: var(--coral); color: var(--white); border: none; cursor: pointer;
+        }
+        .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 30px rgba(255,107,74,0.35); }
+        .btn-outline {
+            display: inline-flex; align-items: center; gap: 0.5rem;
+            padding: 1rem 2rem; border-radius: 100px; font-weight: 600;
+            font-size: 1rem; text-decoration: none; transition: all 0.3s;
+            background: transparent; color: var(--white); border: 2px solid rgba(255,255,255,0.3);
+        }
+        .btn-outline:hover { border-color: var(--white); background: rgba(255,255,255,0.08); }
+
+        .hero-stats {
+            display: flex; gap: 3rem; margin-top: 4rem; padding-top: 2.5rem;
+            border-top: 1px solid rgba(255,255,255,0.12);
+        }
+        .hero-stat h3 {
+            font-size: 2.5rem; font-weight: 800; color: var(--white);
+        }
+        .hero-stat h3 span { color: var(--coral); }
+        .hero-stat p { font-size: 0.85rem; color: rgba(255,255,255,0.55); font-weight: 500; text-transform: uppercase; letter-spacing: 0.05em; }
+
+        /* SECTIONS */
+        section { padding: 6rem 2rem; }
+        .container { max-width: 1200px; margin: 0 auto; }
+        .section-label {
+            font-size: 0.8rem; font-weight: 700; text-transform: uppercase;
+            letter-spacing: 0.1em; color: var(--teal); margin-bottom: 0.75rem;
+        }
+        .section-title {
+            font-family: 'Playfair Display', serif; font-size: clamp(2rem, 4vw, 3rem);
+            color: var(--navy); line-height: 1.15; margin-bottom: 1rem;
+        }
+        .section-subtitle {
+            font-size: 1.1rem; color: var(--gray-600); max-width: 600px; line-height: 1.7;
+        }
+
+        /* PROBLEM */
+        .problem { background: var(--navy); color: var(--white); }
+        .problem .section-label { color: var(--coral); }
+        .problem .section-title { color: var(--white); }
+        .problem .section-subtitle { color: rgba(255,255,255,0.6); }
+        .problem-grid {
+            display: grid; grid-template-columns: 1fr 1fr; gap: 4rem;
+            margin-top: 3rem; align-items: center;
+        }
+        .problem-image {
+            border-radius: 16px; overflow: hidden; aspect-ratio: 4/3;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+        .problem-image img { width: 100%; height: 100%; object-fit: cover; }
+        .problem-stats { display: flex; flex-direction: column; gap: 2rem; }
+        .problem-stat {
+            display: flex; align-items: flex-start; gap: 1.5rem;
+            padding: 1.5rem; border-radius: 12px;
+            background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08);
+        }
+        .problem-stat-number {
+            font-size: 2rem; font-weight: 900; color: var(--coral);
+            min-width: 80px; line-height: 1;
+        }
+        .problem-stat h4 { font-weight: 600; margin-bottom: 0.3rem; }
+        .problem-stat p { font-size: 0.9rem; color: rgba(255,255,255,0.5); line-height: 1.5; }
+
+        /* HOW IT WORKS */
+        .how-grid {
+            display: grid; grid-template-columns: repeat(3, 1fr); gap: 2rem;
+            margin-top: 3rem;
+        }
+        .how-card {
+            padding: 2.5rem 2rem; border-radius: 16px;
+            background: var(--gray-100); border: 1px solid var(--gray-200);
+            transition: all 0.3s;
+        }
+        .how-card:hover { transform: translateY(-4px); box-shadow: 0 12px 40px rgba(0,0,0,0.08); }
+        .how-icon {
+            width: 56px; height: 56px; border-radius: 14px;
+            background: linear-gradient(135deg, var(--teal), var(--teal-dark));
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.5rem; margin-bottom: 1.5rem;
+        }
+        .how-card h3 { font-size: 1.2rem; font-weight: 700; margin-bottom: 0.75rem; color: var(--navy); }
+        .how-card p { font-size: 0.95rem; color: var(--gray-600); line-height: 1.6; }
+
+        /* TIDE POST */
+        .tidepost { background: var(--sand); }
+        .tidepost-grid {
+            display: grid; grid-template-columns: 1fr 1fr; gap: 4rem;
+            margin-top: 3rem; align-items: center;
+        }
+        .tidepost-visual {
+            display: flex; justify-content: center; align-items: flex-end; gap: 2rem;
+            padding: 3rem; background: var(--white); border-radius: 20px;
+            box-shadow: 0 4px 24px rgba(0,0,0,0.06);
+        }
+        .tide-pole {
+            width: 16px; height: 200px; border-radius: 8px;
+            position: relative; background: #E0E0E0;
+        }
+        .tide-ring {
+            position: absolute; top: -12px; left: 50%; transform: translateX(-50%);
+            width: 40px; height: 40px; border-radius: 50%;
+            box-shadow: 0 0 20px currentColor;
+        }
+        .tide-pole-label {
+            text-align: center; font-size: 0.75rem; font-weight: 700;
+            text-transform: uppercase; letter-spacing: 0.05em; margin-top: 0.75rem;
+        }
+        .green .tide-ring { background: #22C55E; color: #22C55E; }
+        .yellow .tide-ring { background: #EAB308; color: #EAB308; animation: pulse-slow 2s infinite; }
+        .orange .tide-ring { background: #F97316; color: #F97316; animation: pulse-slow 2s infinite; }
+        .red .tide-ring { background: #EF4444; color: #EF4444; animation: pulse-fast 0.5s infinite; }
+        @keyframes pulse-slow { 0%, 100% { opacity: 1; } 50% { opacity: 0.4; } }
+        @keyframes pulse-fast { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
+
+        .tidepost-features { display: flex; flex-direction: column; gap: 1.5rem; }
+        .feature-item { display: flex; gap: 1rem; align-items: flex-start; }
+        .feature-check {
+            width: 28px; height: 28px; border-radius: 8px; flex-shrink: 0;
+            background: var(--teal); color: var(--white);
+            display: flex; align-items: center; justify-content: center;
+            font-size: 0.85rem; font-weight: 700;
+        }
+        .feature-item h4 { font-weight: 600; margin-bottom: 0.2rem; }
+        .feature-item p { font-size: 0.9rem; color: var(--gray-600); }
+
+        /* IMPACT */
+        .impact-grid {
+            display: grid; grid-template-columns: repeat(4, 1fr); gap: 2rem;
+            margin-top: 3rem;
+        }
+        .impact-card {
+            text-align: center; padding: 2.5rem 1.5rem;
+            border-radius: 16px; background: var(--white);
+            border: 1px solid var(--gray-200);
+        }
+        .impact-number {
+            font-size: 3.5rem; font-weight: 900;
+            background: linear-gradient(135deg, var(--teal), var(--teal-light));
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+            background-clip: text; line-height: 1.1;
+        }
+        .impact-unit { font-size: 1.1rem; font-weight: 600; color: var(--teal); margin-bottom: 0.5rem; }
+        .impact-desc { font-size: 0.9rem; color: var(--gray-600); }
+
+        /* IMAGE SECTION */
+        .image-break {
+            height: 500px; position: relative; overflow: hidden;
+        }
+        .image-break img {
+            width: 100%; height: 100%; object-fit: cover;
+        }
+        .image-break-overlay {
+            position: absolute; inset: 0;
+            background: linear-gradient(to right, rgba(10,22,40,0.8) 0%, transparent 60%);
+            display: flex; align-items: center; padding: 0 4rem;
+        }
+        .image-break-text {
+            max-width: 500px;
+        }
+        .image-break-text blockquote {
+            font-family: 'Playfair Display', serif;
+            font-size: 2rem; font-style: italic; color: var(--white);
+            line-height: 1.4; margin-bottom: 1rem;
+        }
+        .image-break-text cite {
+            font-style: normal; font-size: 0.9rem; color: rgba(255,255,255,0.6);
+        }
+
+        /* CTA */
+        .cta {
+            background: linear-gradient(165deg, var(--teal-dark) 0%, var(--navy) 100%);
+            text-align: center; padding: 6rem 2rem;
+        }
+        .cta .section-title { color: var(--white); max-width: 700px; margin: 0 auto 1rem; }
+        .cta p { color: rgba(255,255,255,0.6); max-width: 500px; margin: 0 auto 2.5rem; font-size: 1.1rem; }
+        .cta-buttons { display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; }
+
+        /* FOOTER */
+        footer {
+            background: var(--navy); padding: 3rem 2rem; text-align: center;
+            border-top: 1px solid rgba(255,255,255,0.06);
+        }
+        footer p { font-size: 0.85rem; color: rgba(255,255,255,0.35); }
+        footer a { color: rgba(255,255,255,0.5); text-decoration: none; }
+
+        /* RESPONSIVE */
+        @media (max-width: 768px) {
+            .problem-grid, .tidepost-grid { grid-template-columns: 1fr; gap: 2rem; }
+            .how-grid { grid-template-columns: 1fr; }
+            .impact-grid { grid-template-columns: repeat(2, 1fr); }
+            .hero-stats { flex-direction: column; gap: 1.5rem; }
+            .nav-links { display: none; }
+            .image-break { height: 400px; }
+            .image-break-text blockquote { font-size: 1.4rem; }
+        }
+
+        /* ANIMATIONS */
+        .fade-up {
+            opacity: 0; transform: translateY(30px);
+            transition: opacity 0.6s ease, transform 0.6s ease;
+        }
+        .fade-up.visible { opacity: 1; transform: translateY(0); }
+    </style>
+</head>
+<body>
+
+    <!-- NAV -->
+    <nav id="nav">
+        <a href="#" class="nav-logo">🌊 Tide<span>Wise</span></a>
+        <div class="nav-links">
+            <a href="#problem">The Problem</a>
+            <a href="#solution">Solution</a>
+            <a href="#tidepost">Tide Posts</a>
+            <a href="#impact">Impact</a>
+            <a href="#cta" class="nav-cta">Request Pilot</a>
+        </div>
+    </nav>
+
+    <!-- HERO -->
+    <section class="hero">
+        <div class="hero-bg"></div>
+        <div class="hero-overlay"></div>
+        <div class="hero-content">
+            <div class="hero-tag">Climate Adaptation for Pacific Atolls</div>
+            <h1>Grandmothers knew.<br>Satellites confirm.<br><em>TideWise delivers.</em></h1>
+            <p>Hyper-local flood forecasting that fuses indigenous knowledge with satellite data. 72 hours of warning. 50-metre precision. On a 2-metre island.</p>
+            <div class="hero-buttons">
+                <a href="#cta" class="btn-primary">Request a Pilot &rarr;</a>
+                <a href="#solution" class="btn-outline">See How It Works</a>
+            </div>
+            <div class="hero-stats">
+                <div class="hero-stat">
+                    <h3>72<span>h</span></h3>
+                    <p>Warning Lead Time</p>
+                </div>
+                <div class="hero-stat">
+                    <h3>50<span>m</span></h3>
+                    <p>Zone Resolution</p>
+                </div>
+                <div class="hero-stat">
+                    <h3>60<span>%</span></h3>
+                    <p>Crop Loss Reduced</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- PROBLEM -->
+    <section class="problem" id="problem">
+        <div class="container">
+            <div class="section-label">The Crisis</div>
+            <h2 class="section-title">Pacific atolls are losing their food supply<br>one tide at a time</h2>
+            <p class="section-subtitle">Existing warning systems detect cyclones, not the slow, silent flooding that destroys livelihoods week by week.</p>
+            <div class="problem-grid">
+                <div class="problem-image fade-up">
+                    <img src="https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=800&q=80" alt="Pacific atoll coastline at risk of flooding" loading="lazy">
+                </div>
+                <div class="problem-stats fade-up">
+                    <div class="problem-stat">
+                        <div class="problem-stat-number">90%</div>
+                        <div>
+                            <h4>Food imported</h4>
+                            <p>The Marshall Islands imports almost all of its food. Local production is critical but fragile.</p>
+                        </div>
+                    </div>
+                    <div class="problem-stat">
+                        <div class="problem-stat-number">60%</div>
+                        <div>
+                            <h4>Annual crop loss</h4>
+                            <p>Unpredictable tidal flooding destroys up to 60% of crops and livestock each year.</p>
+                        </div>
+                    </div>
+                    <div class="problem-stat">
+                        <div class="problem-stat-number">&lt;12h</div>
+                        <div>
+                            <h4>Current warning time</h4>
+                            <p>Existing systems provide less than 12 hours of flood warning for atoll communities.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- HOW IT WORKS -->
+    <section id="solution">
+        <div class="container">
+            <div class="section-label">The Solution</div>
+            <h2 class="section-title">Three knowledge streams.<br>One life-saving forecast.</h2>
+            <p class="section-subtitle">TideWise combines what grandmothers see with what satellites measure.</p>
+            <div class="how-grid">
+                <div class="how-card fade-up">
+                    <div class="how-icon">👁</div>
+                    <h3>Indigenous Knowledge</h3>
+                    <p>Community "tide readers" log wave patterns, bird behaviour, and reef sounds via SMS or voice note in Marshallese. Centuries of wisdom, digitised.</p>
+                </div>
+                <div class="how-card fade-up">
+                    <div class="how-icon">🛰</div>
+                    <h3>Satellite Data</h3>
+                    <p>Copernicus sea-level data, NOAA tides, and atmospheric pressure, downscaled from 10km to 50m resolution using ML trained on local tide gauges.</p>
+                </div>
+                <div class="how-card fade-up">
+                    <div class="how-icon">🎯</div>
+                    <h3>Fusion Forecast</h3>
+                    <p>A Bayesian model fuses both streams into zone-level risk scores, updated every 6 hours. Delivered via SMS, web dashboard, and colour-changing tide posts.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- IMAGE BREAK -->
+    <div class="image-break">
+        <img src="https://images.unsplash.com/photo-1468413253725-0d5181091126?w=1920&q=80" alt="Tropical ocean waves meeting the shore" loading="lazy">
+        <div class="image-break-overlay">
+            <div class="image-break-text">
+                <blockquote>"My grandmother could read the tide by the way the frigatebirds flew. We just gave her instinct a satellite uplink."</blockquote>
+                <cite>Dr. Kelen Anelik, TideWise Co-Founder</cite>
+            </div>
+        </div>
+    </div>
+
+    <!-- TIDE POST -->
+    <section class="tidepost" id="tidepost">
+        <div class="container">
+            <div class="section-label">Hardware</div>
+            <h2 class="section-title">The Tide Post</h2>
+            <p class="section-subtitle">A solar-powered sentinel at every market, boat launch, and taro field. No app needed. No literacy required. Just look up.</p>
+            <div class="tidepost-grid">
+                <div class="tidepost-visual fade-up">
+                    <div style="text-align:center">
+                        <div class="tide-pole green"><div class="tide-ring"></div></div>
+                        <div class="tide-pole-label" style="color:#22C55E">Safe</div>
+                    </div>
+                    <div style="text-align:center">
+                        <div class="tide-pole yellow"><div class="tide-ring"></div></div>
+                        <div class="tide-pole-label" style="color:#EAB308">Elevated</div>
+                    </div>
+                    <div style="text-align:center">
+                        <div class="tide-pole orange"><div class="tide-ring"></div></div>
+                        <div class="tide-pole-label" style="color:#F97316">High Risk</div>
+                    </div>
+                    <div style="text-align:center">
+                        <div class="tide-pole red"><div class="tide-ring"></div></div>
+                        <div class="tide-pole-label" style="color:#EF4444">Critical</div>
+                    </div>
+                </div>
+                <div class="tidepost-features fade-up">
+                    <div class="feature-item">
+                        <div class="feature-check">&#10003;</div>
+                        <div>
+                            <h4>Solar-powered, 3-day battery</h4>
+                            <p>15W panel with LiFePO4 battery. No grid connection needed.</p>
+                        </div>
+                    </div>
+                    <div class="feature-item">
+                        <div class="feature-check">&#10003;</div>
+                        <div>
+                            <h4>360-degree LED visibility</h4>
+                            <p>Colour-coded ring visible from every direction, day or night.</p>
+                        </div>
+                    </div>
+                    <div class="feature-item">
+                        <div class="feature-check">&#10003;</div>
+                        <div>
+                            <h4>Cyclone-rated (Cat 3)</h4>
+                            <p>Marine-grade aluminium, IP67 rated. Survives 180 km/h winds.</p>
+                        </div>
+                    </div>
+                    <div class="feature-item">
+                        <div class="feature-check">&#10003;</div>
+                        <div>
+                            <h4>LoRaWAN connected</h4>
+                            <p>Mesh network to central gateway. SMS fallback if network is down.</p>
+                        </div>
+                    </div>
+                    <div class="feature-item">
+                        <div class="feature-check">&#10003;</div>
+                        <div>
+                            <h4>$850 per unit</h4>
+                            <p>At 100-unit production run. Designed for aid-budget procurement.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- IMPACT -->
+    <section id="impact">
+        <div class="container">
+            <div class="section-label">Projected Impact</div>
+            <h2 class="section-title">Numbers that matter</h2>
+            <div class="impact-grid">
+                <div class="impact-card fade-up">
+                    <div class="impact-number">12,000</div>
+                    <div class="impact-unit">households</div>
+                    <div class="impact-desc">Protected by Year 5 across three Pacific nations</div>
+                </div>
+                <div class="impact-card fade-up">
+                    <div class="impact-number">$10M</div>
+                    <div class="impact-unit">saved annually</div>
+                    <div class="impact-desc">In reduced food import costs and crop loss</div>
+                </div>
+                <div class="impact-card fade-up">
+                    <div class="impact-number">200K</div>
+                    <div class="impact-unit">observations</div>
+                    <div class="impact-desc">Indigenous knowledge entries preserved forever</div>
+                </div>
+                <div class="impact-card fade-up">
+                    <div class="impact-number">6x</div>
+                    <div class="impact-unit">better warnings</div>
+                    <div class="impact-desc">From 12 hours to 72 hours of actionable lead time</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- CTA -->
+    <section class="cta" id="cta">
+        <div class="container">
+            <h2 class="section-title">The tide is rising.<br>The forecast is ready.</h2>
+            <p>We're seeking government partners, climate funders, and pilot communities for our Majuro deployment.</p>
+            <div class="cta-buttons">
+                <a href="mailto:pilot@tidewise.pacific" class="btn-primary">Request a Pilot &rarr;</a>
+                <a href="pitch.html" class="btn-outline">View Investor Deck</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer>
+        <p>&copy; 2026 TideWise Pacific. A climate-tech social enterprise.<br>
+        Majuro, Marshall Islands &middot; Auckland, New Zealand<br><br>
+        <a href="pitch.html">Investor Deck</a></p>
+    </footer>
+
+    <script>
+        // Scroll nav shrink
+        window.addEventListener('scroll', () => {
+            document.getElementById('nav').classList.toggle('scrolled', window.scrollY > 50);
+        });
+        // Fade-up on scroll
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); } });
+        }, { threshold: 0.15 });
+        document.querySelectorAll('.fade-up').forEach(el => observer.observe(el));
+    </script>
+</body>
+</html>
